@@ -1,0 +1,23 @@
+# Copy this file to `.dev.vars` and fill in the values to run `npm run dev`
+# locally. `.dev.vars` is listed in .gitignore and must never be committed.
+#
+# For a deployed Worker these are NOT read from this file. Set each one with:
+#   npx wrangler secret put OPENAI_API_KEY
+
+# Required. From platform.openai.com, under API keys. Billing must be enabled
+# on the account or realtime calls are rejected.
+OPENAI_API_KEY=
+
+# Required. From resend.com, under API keys.
+RESEND_API_KEY=
+
+# Required. The address call transcripts are emailed to.
+NOTIFY_EMAIL=
+
+# Required. From the Twilio Console home page, under Account Info. Used to check
+# that each call really comes from Twilio; every call is refused until it's set.
+TWILIO_AUTH_TOKEN=
+
+# Everything else (names, greeting, voice, call length) is set in the [vars]
+# section of wrangler.toml. A line here with the same name overrides it while
+# you run `npm run dev`, which is handy for trying a change before deploying.

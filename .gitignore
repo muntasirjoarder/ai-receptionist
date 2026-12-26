@@ -1,0 +1,11 @@
+# Wrangler's local state and build cache
+.wrangler/
+
+# Dependencies
+node_modules/
+
+# Local env files — real keys must never land in the repo. Secrets belong in
+# `wrangler secret put`, not in a file here.
+.dev.vars
+.env
+.env.*

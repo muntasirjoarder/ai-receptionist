@@ -1,0 +1,56 @@
+name = "ai-receptionist"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+
+# Lets src/index.js import src/prompt.md as plain text.
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
+# Required for `wrangler tail` and the Cloudflare dashboard's Logs tab to
+# actually receive console.log/console.error output from this Worker.
+[observability]
+enabled = true
+
+# Secrets (set these with `wrangler secret put <NAME>` — never put real
+# keys in this file):
+#   OPENAI_API_KEY    — your OpenAI API key
+#   RESEND_API_KEY    — your Resend API key
+#   NOTIFY_EMAIL      — the address transcripts get sent to
+#   TWILIO_AUTH_TOKEN — from the Twilio Console; proves calls come from Twilio
+
+[vars]
+# --- Make it yours ---------------------------------------------------------
+# What the assistant is called, and who it answers for. src/prompt.md and the
+# greeting below use these wherever they say {{ASSISTANT_NAME}} or
+# {{OWNER_NAME}}.
+ASSISTANT_NAME = "Jason"
+OWNER_NAME = "Muntasir"
+
+# The exact first thing every caller hears. This is the one line where you
+# choose how the assistant refers to you ("his", "her", "their"); it follows
+# your lead for the rest of the call.
+GREETING = "Hi, sorry, {{OWNER_NAME}} can't get to the phone right now. I'm {{ASSISTANT_NAME}}, his AI receptionist. Please tell me your message and I'll pass it on to him."
+
+# What the assistant tells someone to call in an emergency, in the words it
+# should say: for example "triple zero (000)" in Australia, "911" in the US
+# and Canada, "999" in the UK, or "112" in most of Europe.
+EMERGENCY_NUMBER = "triple zero (000)"
+
+# How the assistant sounds. OPENAI_VOICE picks one of OpenAI's realtime
+# voices; VOICE_STYLE tells it how to use that voice.
+OPENAI_VOICE = "cedar"
+VOICE_STYLE = "Speak in a calm, relaxed voice, in a natural lower register, at an easy pace. Friendly but not bright or sing-song."
+
+# --- Technical settings ----------------------------------------------------
+OPENAI_REALTIME_MODEL = "gpt-realtime-2.1"
+# Who the transcript email comes from. Resend's shared sender works with no
+# setup, but only delivers to the email address your Resend account uses.
+FROM_EMAIL = "AI Assistant <onboarding@resend.dev>"
+# Hard cap on call length in seconds — a technical backstop regardless of
+# what the prompt says, so one long or malicious caller can't run up cost
+# indefinitely. 180 = 3 minutes, room for a recruiter's job details.
+MAX_CALL_SECONDS = "180"
+
+# How the assistant behaves on a call is in src/prompt.md.
