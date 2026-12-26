@@ -5,6 +5,7 @@
   "description": "An AI receptionist that answers your missed calls with a natural voice, takes a message, and emails you the transcript. Runs as a Cloudflare Worker.",
   "type": "module",
   "scripts": {
+    "setup": "node scripts/setup.mjs",
     "check": "node --check src/index.js && wrangler deploy --dry-run",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",

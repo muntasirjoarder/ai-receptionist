@@ -10,9 +10,11 @@ and nothing runs on your own computer once it is deployed. A typical
 two-minute call costs about 15–20 US cents, plus a few dollars a month for
 the phone number.
 
-For the full story and a step-by-step setup guide, including how to forward
-your mobile's missed calls to it, see
-[How I built an AI receptionist, and how to build your own](https://muntasirjoarder.net/blog/build-ai-receptionist/).
+For a step-by-step guide written for non-coders, including how to forward your
+mobile's missed calls to it, see
+[Free AI receptionist you can copy: open-source setup guide](https://muntasirjoarder.net/blog/free-ai-receptionist-setup/).
+For the story behind it, see
+[How I built an AI receptionist](https://muntasirjoarder.net/blog/build-ai-receptionist/).
 
 - **Twilio** owns the phone number and carries the audio.
 - **Cloudflare Workers** runs the code in this repo, passing audio between
@@ -30,6 +32,9 @@ your mobile's missed calls to it, see
 
 ## Setup
 
+You'll need your OpenAI and Resend API keys, plus your Twilio Account SID,
+Auth Token and phone number, ready to paste.
+
 ### 1. Get your own copy
 
 Click **Use this template** at the top of this page to make your own copy,
@@ -41,7 +46,27 @@ cd <your-copy>
 npm install
 ```
 
-### 2. Make it yours
+### 2. Run the setup
+
+```bash
+npm run setup
+```
+
+It asks for your names, how the assistant should refer to you, your country's
+emergency number and your keys, then does the rest:
+
+1. saves your answers in `wrangler.toml`
+2. puts the Worker online with `wrangler deploy`, opening your browser to log
+   in to Cloudflare the first time
+3. stores your keys in Cloudflare with `wrangler secret put`. They go straight
+   from the terminal to Cloudflare and are never written to a file.
+4. points your Twilio number at the Worker
+
+When it finishes, call your Twilio number. You should hear the assistant greet
+you, and get an email once you hang up. It's safe to run again: press Enter to
+keep any value.
+
+### Make it yours
 
 You don't need to touch the code. Two files hold everything you're likely to
 change:
@@ -51,62 +76,52 @@ change:
 | `wrangler.toml`, under `[vars]` | The assistant's name, your name, the exact greeting, your country's emergency number, and the voice |
 | `src/prompt.md` | How the assistant behaves on a call, in plain English |
 
-In `wrangler.toml`, change `ASSISTANT_NAME`, `OWNER_NAME` and
-`EMERGENCY_NUMBER`, then rewrite `GREETING` in your own words. The greeting is
-the one place to say how the assistant should refer to you ("his", "her",
-"their"). The prompt uses your name instead.
+The greeting is the one place that says how the assistant refers to you
+("his", "her", "their"). The prompt uses your name instead.
 
-`src/prompt.md` works as it is. Words like `{{OWNER_NAME}}` are filled in from
+In `src/prompt.md`, words like `{{OWNER_NAME}}` are filled in from
 `wrangler.toml`, and notes between `<!--` and `-->` are for you: the assistant
-never sees them. If recruiters don't call you, delete the section marked
-"Optional: recruiter calls".
+never sees them. One of those notes shows how to add your own rule for a kind
+of caller.
 
-Then check your edits:
+After any change, check it and put it online:
 
 ```bash
 npm run check
-```
-
-### 3. Deploy
-
-```bash
-npx wrangler login
 npm run deploy
 ```
 
-Wrangler prints the Worker's URL. Keep it: step 5 needs it.
+### Setting it up by hand instead
 
-### 4. Set the four secrets
+If you'd rather not use `npm run setup`, these are the same steps.
 
-Run these one at a time. Each command asks for the value, which Cloudflare
-stores. It's never written to a file in this repo.
+1. Edit `wrangler.toml` as described above, then run `npm run check`.
+2. Put the Worker online. Wrangler prints its URL; keep it for step 4.
 
-```bash
-npx wrangler secret put OPENAI_API_KEY
-npx wrangler secret put RESEND_API_KEY
-npx wrangler secret put NOTIFY_EMAIL
-npx wrangler secret put TWILIO_AUTH_TOKEN
-```
+   ```bash
+   npx wrangler login
+   npm run deploy
+   ```
 
-`NOTIFY_EMAIL` is the address transcripts are sent to. With Resend's shared
-sender, it must be the email address your Resend account uses. The two API
-keys come from the API keys page of each service. `TWILIO_AUTH_TOKEN` is on
-your Twilio Console's home page, under Account Info. The Worker uses it to
-check that each call really comes from Twilio, and turns away every call until
-it's set.
+3. Set the four secrets. Each command asks for the value.
 
-### 5. Point your phone number at it
+   ```bash
+   npx wrangler secret put OPENAI_API_KEY
+   npx wrangler secret put RESEND_API_KEY
+   npx wrangler secret put NOTIFY_EMAIL
+   npx wrangler secret put TWILIO_AUTH_TOKEN
+   ```
 
-In the Twilio Console, open the phone number you bought. Under Voice
-Configuration, set **A call comes in** to **Webhook**, with this URL and
-**HTTP POST**:
+   `NOTIFY_EMAIL` is the address transcripts are sent to. With Resend's shared
+   sender, it must be the email address your Resend account uses.
+   `TWILIO_AUTH_TOKEN` is on your Twilio Console's home page, under Account
+   Info. The Worker uses it to check that each call really comes from Twilio,
+   and turns away every call until it's set.
 
-```
-https://<your-worker-url>/incoming-call
-```
-
-Save the configuration, then call the number. You should hear the assistant
-greet you, and get an email once you hang up.
+4. In the Twilio Console, open your phone number. Under Voice Configuration,
+   set **A call comes in** to **Webhook**, with the URL
+   `https://<your-worker-url>/incoming-call` and **HTTP POST**. Save the
+   configuration.
 
 ## Checking your work
 
